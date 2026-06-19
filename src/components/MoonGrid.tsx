@@ -6,9 +6,16 @@ import MoonCard from './MoonCard';
 import MoonModal from './MoonModal';
 import MoonCalendar from './MoonCalendar';
 
+function addDays(date: Date, n: number): Date {
+  const d = new Date(date);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d;
+}
+
 export default function MoonGrid() {
   const { t, lang, toggleLang } = useLanguage();
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedPhaseId, setSelectedPhaseId] = useState<number | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -22,33 +29,53 @@ export default function MoonGrid() {
 
   const openModal = useCallback((phase: MoonPhase) => {
     const idx = moonPhases.findIndex((p) => p.id === phase.id);
-    setSelectedId(idx !== -1 ? moonPhases[idx].id : null);
+    setSelectedPhaseId(idx !== -1 ? moonPhases[idx].id : null);
+    setSelectedDate(null);
   }, []);
 
   const handleDayClick = useCallback((day: CalendarDay) => {
-    const idx = Math.round((day.phaseValue % 1) * 8) % 8;
-    setSelectedId(moonPhases[idx]?.id ?? null);
+    setSelectedDate(day.date);
+    setSelectedPhaseId(null);
   }, []);
 
   const closeModal = useCallback(() => {
-    setSelectedId(null);
+    setSelectedPhaseId(null);
+    setSelectedDate(null);
   }, []);
 
-  const selectedIndex = selectedId !== null
-    ? moonPhases.findIndex((p) => p.id === selectedId)
+  const selectedIndex = selectedPhaseId !== null
+    ? moonPhases.findIndex((p) => p.id === selectedPhaseId)
     : -1;
 
-  const goToPrev = useCallback(() => {
-    if (selectedIndex > 0) setSelectedId(moonPhases[selectedIndex - 1].id);
+  const goToPrevPhase = useCallback(() => {
+    if (selectedIndex > 0) setSelectedPhaseId(moonPhases[selectedIndex - 1].id);
   }, [selectedIndex]);
 
-  const goToNext = useCallback(() => {
-    if (selectedIndex < moonPhases.length - 1) setSelectedId(moonPhases[selectedIndex + 1].id);
+  const goToNextPhase = useCallback(() => {
+    if (selectedIndex < moonPhases.length - 1) setSelectedPhaseId(moonPhases[selectedIndex + 1].id);
   }, [selectedIndex]);
+
+  const goToPrevDay = useCallback(() => {
+    if (!selectedDate) return;
+    setSelectedDate(addDays(selectedDate, -1));
+  }, [selectedDate]);
+
+  const goToNextDay = useCallback(() => {
+    if (!selectedDate) return;
+    setSelectedDate(addDays(selectedDate, 1));
+  }, [selectedDate]);
+
+  const isPhaseModal = selectedPhaseId !== null;
 
   return (
     <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12">
-      <div className="text-center mb-8 md:mb-12">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-[120px] animate-pulse-soft" style={{ animationDelay: '0s' }} />
+        <div className="absolute top-3/4 right-1/4 w-80 h-80 bg-indigo-500/5 rounded-full blur-[100px] animate-pulse-soft" style={{ animationDelay: '2s' }} />
+        <div className="absolute bottom-1/4 left-1/3 w-64 h-64 bg-purple-500/4 rounded-full blur-[80px] animate-pulse-soft" style={{ animationDelay: '4s' }} />
+      </div>
+
+      <div className="text-center mb-6 sm:mb-8 md:mb-12">
         <h1 className="font-space text-2xl sm:text-3xl md:text-5xl font-bold text-white tracking-[0.15em] mb-2 md:mb-3">
           {t('MOON PHASES')}
         </h1>
@@ -120,14 +147,25 @@ export default function MoonGrid() {
         <MoonCalendar onDayClick={handleDayClick} />
       </div>
 
-      {selectedIndex >= 0 && (
+      {isPhaseModal && selectedIndex >= 0 && (
         <MoonModal
           phase={moonPhases[selectedIndex]}
           onClose={closeModal}
-          onPrev={goToPrev}
-          onNext={goToNext}
+          onPrev={goToPrevPhase}
+          onNext={goToNextPhase}
           hasPrev={selectedIndex > 0}
           hasNext={selectedIndex < moonPhases.length - 1}
+        />
+      )}
+
+      {selectedDate && (
+        <MoonModal
+          date={selectedDate}
+          onClose={closeModal}
+          onPrev={goToPrevDay}
+          onNext={goToNextDay}
+          hasPrev={true}
+          hasNext={true}
         />
       )}
 

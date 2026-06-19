@@ -47,7 +47,7 @@ export default function MoonCalendar({ onDayClick }: Props) {
 
   return (
     <div className="w-full max-w-2xl mx-auto mb-12">
-      <div className="mb-6 bg-space-dark/60 backdrop-blur-sm rounded-2xl border border-white/5 p-4 md:p-6">
+      <div className="mb-6 bg-space-darkest/40 backdrop-blur-md rounded-2xl border border-white/[0.06] p-4 md:p-6 shadow-[0_0_30px_rgba(100,140,255,0.05)]">
         <div className="flex items-center gap-4">
           {todayPhase && (
             <MoonPhaseImage
@@ -78,7 +78,7 @@ export default function MoonCalendar({ onDayClick }: Props) {
         </div>
       </div>
 
-      <div className="bg-space-dark/60 backdrop-blur-sm rounded-2xl border border-white/5 p-4 md:p-6">
+      <div className="bg-space-darkest/40 backdrop-blur-md rounded-2xl border border-white/[0.06] p-4 md:p-6 shadow-[0_0_30px_rgba(100,140,255,0.05)]">
         <div className="flex items-center justify-between mb-4">
           <button onClick={prevMonth} className="font-space text-xs tracking-wider text-blue-300/50 hover:text-blue-300/80 transition-colors">
             {t('← PREV')}

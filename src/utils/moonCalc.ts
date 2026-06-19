@@ -37,7 +37,7 @@ export function getPhaseData(phaseValue: number) {
 
 export function getMoonData(date: Date) {
   const illum = getMoonIllumination(date);
-  const noon = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0));
+  const noon = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12, 0, 0));
   const frame = getFrameNumber(noon);
   const idx = getPhaseIndex(illum.phase);
   const info = PHASE_INFO[idx];
@@ -117,7 +117,8 @@ export function generateMonthCalendar(year: number, month: number): CalendarDay[
 }
 
 export function getTodayMoonData() {
-  return getMoonData(new Date());
+  const now = new Date();
+  return getMoonData(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
 }
 
 export function getCardFrameNumber(phaseId: number): number {
